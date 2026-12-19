@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070609"><title>Love Letter Portrait 3.0</title>
+<style>
+:root{color-scheme:dark;--bg:#08070a;--panel:#151218;--line:#493d4a;--pink:#e9a3c9;--muted:#b9aebb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#211323 0,#100c13 48%,#08070a 100%);color:#f7f0f5;font-family:Inter,system-ui,Segoe UI,sans-serif}.shell{max-width:1420px;margin:auto;padding:22px 18px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#e9d0b1}h1{font:500 clamp(28px,4vw,46px) Georgia,serif;margin:5px 0}.sub{font-size:13px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}button,.filelabel{display:inline-flex;align-items:center;justify-content:center;border:1px solid #675064;background:linear-gradient(135deg,#2b1d2d,#18131c);color:#fff0f7;border-radius:12px;padding:11px 15px;font:600 13px system-ui;cursor:pointer}button:hover,.filelabel:hover{border-color:var(--pink)}button:disabled{opacity:.45;cursor:wait}.filelabel input{display:none}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:stretch}.frame{min-width:0;min-height:570px;border:1px solid var(--line);border-radius:20px;background:#020204;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 20px 70px #0009}.canvas-wrap{width:100%;height:min(78vh,900px);min-height:530px;display:flex;align-items:center;justify-content:center;overflow:hidden}canvas{display:block;max-width:100%;max-height:100%;touch-action:pan-y}.empty{padding:24px;text-align:center;color:#e6cadd;max-width:400px;line-height:1.6}.side{border:1px solid var(--line);border-radius:18px;background:#17121beF;padding:16px}.side h2{font:20px Georgia,serif;margin:0 0 12px}.pill{display:inline-block;border:1px solid #60475b;border-radius:99px;padding:4px 8px;font-size:10px;color:#e9c5d9;text-transform:uppercase;letter-spacing:.08em}.group{border-top:1px solid #ffffff17;padding:13px 0}.label{display:flex;justify-content:space-between;font-size:12px;color:#f2e4ee;margin-bottom:8px}.label small{color:var(--muted)}input[type=range]{width:100%;accent-color:var(--pink)}.toggle{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#eadfe9;margin:11px 0}.toggle input{accent-color:var(--pink);width:16px;height:16px}.status{font-size:11px;color:#efbed8;min-height:34px;line-height:1.45;margin-top:10px}.note{font-size:11px;color:#aa9eaa;line-height:1.55}.footer{text-align:center;color:#8e8290;font-size:11px;margin-top:16px}.progress{height:3px;background:#322735;border-radius:5px;overflow:hidden;margin-top:8px}.progress span{display:block;width:0;height:100%;background:#e9a3c9;transition:width .2s}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:2}.top{align-items:flex-start;flex-direction:column}.frame{min-height:480px}.canvas-wrap{height:68vh;min-height:450px}}@media(max-width:480px){.shell{padding:15px 10px}.frame{min-height:430px}.canvas-wrap{height:62vh;min-height:420px}.actions{width:100%}.actions>*{flex:1}}
+</style></head><body><main class="shell">
+<header class="top"><div><div class="eyebrow">A portrait written in love · Version 3.0</div><h1>Love Letter Portrait</h1><div class="sub">Every detail, written in thousands of little messages.</div></div><div class="actions"><label class="filelabel">＋ Choose another photo<input id="file" type="file" accept="image/*"></label><button id="save" disabled>Save high-res PNG</button></div></header>
+<div class="layout"><section class="frame"><div class="canvas-wrap" id="wrap"><div class="empty" id="empty">Preparing your portrait…<div class="progress"><span id="progress"></span></div></div><canvas id="stage" hidden></canvas></div></section>
+<aside class="side"><h2>Make it yours</h2><span class="pill">Maximum detail · Monochrome · OpenCV</span>
+<div class="group"><div class="label"><span>Typography density</span><small id="densityVal">Maximum</small></div><input id="density" type="range" min="3" max="9" value="4"></div>
+<div class="group"><div class="label"><span>Edge emphasis</span><small id="edgeVal">Strong</small></div><input id="edge" type="range" min="0" max="100" value="78"></div>
+<div class="group"><div class="label"><span>Glow</span><small id="glowVal">Subtle</small></div><input id="glow" type="range" min="0" max="70" value="12"></div>
+<div class="group"><div class="label"><span>Motion</span><small id="motionVal">Gentle</small></div><input id="motion" type="range" min="0" max="100" value="24"></div>
+<div class="group"><div class="label"><span>Cinematic zoom</span><small id="zoomVal">Slow reveal</small></div><input id="zoom" type="range" min="0" max="100" value="48"></div>
+<div class="group"><label class="toggle"><span>Continuous floating animation</span><input id="floatToggle" type="checkbox" checked></label><label class="toggle"><span>Touch / mouse detail reveal</span><input id="brushToggle" type="checkbox" checked></label><label class="toggle"><span>Pause animation</span><input id="pauseToggle" type="checkbox"></label></div>
+<div class="actions"><button id="reset">Reset</button><button id="rebuild">Rebuild</button></div><div class="status" id="status">Starting local OpenCV engine…</div><p class="note">OpenCV enhances local contrast, removes some image noise and extracts facial contours. Your photo is processed on this computer and is not uploaded anywhere.</p><p class="note">PNG export is rendered at 3× resolution. For best results, use a sharp, well-lit, front-facing photo.</p></aside></div><div class="footer">Thousands of multilingual love phrases · OpenCV image processing · Local-only</div></main>
+<script>
+(()=>{'use strict';
+const WORDS=['I love you','Te amo','Je t’aime','Ti amo','Ich liebe dich','मैं तुमसे प्यार करती हूँ','আমি তোমাকে ভালোবাসি','사랑해','愛してる','Seni seviyorum','Eu te amo','Я тебя люблю','أنا أحبك','我爱你','Mahal kita','Ngiyakuthanda','Kocham cię','รักคุณ','Aishiteru','আমি তোমায় ভালোবাসি'];
+const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext('2d'),measure=document.createElement('canvas').getContext('2d'),grayCanvas=document.createElement('canvas'),edgeCanvas=document.createElement('canvas'),maskCanvas=document.createElement('canvas'),toneCanvas=document.createElement('canvas'),artCanvas=document.createElement('canvas'),gctx=grayCanvas.getContext('2d',{willReadFrequently:true}),ectx=edgeCanvas.getContext('2d',{willReadFrequently:true}),mctx=maskCanvas.getContext('2d'),tctx=toneCanvas.getContext('2d'),actx=artCanvas.getContext('2d');
+let W=0,H=0,grayPixels=null,edgePixels=null,placementCount=0,start=performance.now(),last=0,pointer={x:-9999,y:-9999,active:false},renderScale=1;
+const opts={density:4,edge:78,glow:12,motion:24,zoom:48,float:true,brush:true,paused:false};
+function setStatus(t){$('status').textContent=t;}
+async function processBlob(blob){setStatus('OpenCV is enhancing your photo…');$('save').disabled=true;$('empty').hidden=false;$('empty').firstChild.textContent='Processing photo with OpenCV…';$('progress').style.width='25%';const fd=new FormData();fd.append('image',blob,'portrait.jpg');const res=await fetch('/api/process',{method:'POST',body:fd});const data=await res.json();if(!res.ok)throw new Error(data.error||'Image processing failed');$('progress').style.width='70%';await Promise.all([loadImage(data.gray,grayCanvas,gctx),loadImage(data.edges,edgeCanvas,ectx)]);W=data.width;H=data.height;grayPixels=gctx.getImageData(0,0,W,H).data;edgePixels=ectx.getImageData(0,0,W,H).data;build();setStatus(`${data.message} ${W} × ${H} px · ${placementCount.toLocaleString()} phrases.`);$('save').disabled=false;$('progress').style.width='100%';}
+function loadImage(src,c,cc){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{c.width=im.naturalWidth;c.height=im.naturalHeight;cc.drawImage(im,0,0);resolve();};im.onerror=reject;im.src=src;});}
+function grayAt(x,y){const i=(y*W+x)*4;return grayPixels[i];}function edgeAt(x,y){const i=(y*W+x)*4;return edgePixels[i];}
+function build(){
+ if(!W||!H||!grayPixels)return;
+ // First draw the multilingual phrases into a transparent mask. Then fill each letter
+ // with the matching OpenCV-processed photograph, pixel by pixel. This preserves eyes,
+ // nostrils, lip contours and other detail inside every glyph instead of assigning one
+ // flat brightness value to an entire phrase.
+ for(const c of [maskCanvas,toneCanvas,artCanvas]){c.width=W;c.height=H;}
+ mctx.clearRect(0,0,W,H);mctx.fillStyle='#fff';mctx.textBaseline='middle';mctx.shadowBlur=0;
+ const baseStep=Number(opts.density),baseFont=Math.max(3.8,baseStep*1.38);let row=0,y=2,idx=0;
+ while(y<H-1){
+   let x=-(row%2)*baseStep*1.6;
+   while(x<W-2){
+     const phrase=WORDS[idx++%WORDS.length],sy=Math.max(0,Math.min(H-1,Math.round(y)));
+     measure.font=`600 ${baseFont}px 'Noto Sans',Arial,sans-serif`;
+     const roughWidth=measure.measureText(phrase).width,sx=Math.max(0,Math.min(W-1,Math.round(x+roughWidth*.5)));
+     const e=edgePixels[(sy*W+sx)*4]/255;
+     // Fine lettering is reserved for contours; smoother regions use slightly larger phrases.
+     const font=Math.max(3.5,baseFont-e*1.55);
+     mctx.font=`${e>.38?'700':'600'} ${font}px 'Noto Sans',Arial,sans-serif`;
+     mctx.fillText(phrase,x,y);
+     const width=mctx.measureText(phrase).width;
+     x+=Math.max(width+.2,baseStep*2.0);
+   }
+   const midX=Math.floor(W*.5),edge=edgePixels[(Math.min(H-1,Math.round(y))*W+midX)*4]/255;
+   y+=Math.max(3.9,baseStep*1.42-edge*.65);row++;
+ }
+ placementCount=idx;
+ const tone=tctx.createImageData(W,H),src=grayPixels,ed=opts.edge/100;
+ for(let p=0;p<W*H;p++){
+   const lum=src[p*4]/255,e=(edgePixels[p*4]/255)*ed;
+   const contrast=Math.max(0,Math.min(1,(lum-.34)*1.72+.48));
+   let v=12+Math.pow(contrast,1.04)*235;
+   const boost=Math.min(.48,e*.52);v=v*(1-boost)+255*boost;v=Math.max(8,Math.min(255,v));
+   const q=p*4;tone.data[q]=tone.data[q+1]=tone.data[q+2]=v;tone.data[q+3]=255;
+ }
+ tctx.putImageData(tone,0,0);
+ actx.clearRect(0,0,W,H);actx.drawImage(maskCanvas,0,0);actx.globalCompositeOperation='source-in';actx.drawImage(toneCanvas,0,0);actx.globalCompositeOperation='source-over';
+ $('empty').hidden=true;canvas.hidden=false;resizeCanvas();start=performance.now();
+ setStatus(`Portrait built · ${placementCount.toLocaleString()} adaptive phrases · pixel-level detail preserved.`);
+}
+function resizeCanvas(){if(!W||!H)return;const rect=$('wrap').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),scale=Math.min(rect.width/W,rect.height/H);renderScale=scale;const cw=Math.max(1,Math.round(W*scale*dpr)),ch=Math.max(1,Math.round(H*scale*dpr));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';canvas.dataset.dpr=dpr;}
+function draw(t){
+ requestAnimationFrame(draw);if(opts.paused||!placementCount||t-last<30)return;last=t;
+ const dpr=Number(canvas.dataset.dpr||1),scale=renderScale,cssW=W*scale,cssH=H*scale;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);ctx.fillStyle='#020204';ctx.fillRect(0,0,cssW,cssH);
+ const elapsed=t-start,cycle=(elapsed%26000)/26000,z=1+opts.zoom/100*(.012+.115*(.5-.5*Math.cos(cycle*Math.PI*2)));
+ const drift=opts.float?Math.sin(elapsed/1700)*opts.motion/100*1.15:0;
+ ctx.save();ctx.translate(cssW/2,cssH/2);ctx.scale(z,z);ctx.translate(-cssW/2,-cssH/2);ctx.translate(0,drift);ctx.drawImage(artCanvas,0,0,cssW,cssH);
+ if(opts.brush&&pointer.active){const px=pointer.x*scale,py=pointer.y*scale,r=Math.max(42,Math.min(cssW,cssH)*.13);const grad=ctx.createRadialGradient(px,py,0,px,py,r);grad.addColorStop(0,'rgba(255,255,255,.24)');grad.addColorStop(.55,'rgba(255,255,255,.09)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.globalCompositeOperation='screen';ctx.fillStyle=grad;ctx.fillRect(0,0,cssW,cssH);ctx.globalCompositeOperation='source-over';}
+ ctx.restore();
+}
+function pointerMove(e){const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*W;pointer.y=(e.clientY-r.top)/r.height*H;pointer.active=true;}canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerdown',pointerMove);canvas.addEventListener('pointerleave',()=>pointer.active=false);canvas.addEventListener('pointerup',()=>{if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>pointer.active=false,800);});
+$('file').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await processBlob(f);}catch(err){setStatus(`Could not process photo: ${err.message}`);$('empty').hidden=false;}e.target.value='';});
+function range(id,key,label,fn){$(id).addEventListener('input',e=>{opts[key]=Number(e.target.value);$(label).textContent=fn(opts[key]);if((key==='density'||key==='edge')&&grayPixels)build();});}
+range('density','density','densityVal',v=>v<=4?'Maximum':v<=6?'Fine':'Open');range('edge','edge','edgeVal',v=>v<25?'Soft':v<65?'Medium':'Strong');range('glow','glow','glowVal',v=>v<8?'Off':v<35?'Subtle':'Bright');range('motion','motion','motionVal',v=>v<10?'Still':v<55?'Gentle':'Lively');range('zoom','zoom','zoomVal',v=>v<10?'Off':v<65?'Slow reveal':'Dreamlike');[['floatToggle','float'],['brushToggle','brush'],['pauseToggle','paused']].forEach(([id,key])=>$(id).addEventListener('change',e=>opts[key]=e.target.checked));
+$('rebuild').onclick=()=>{if(grayPixels)build();};$('reset').onclick=()=>{Object.assign(opts,{density:4,edge:78,glow:12,motion:24,zoom:48,float:true,brush:true,paused:false});[['density',4],['edge',78],['glow',12],['motion',24],['zoom',48]].forEach(([id,v])=>{$(id).value=v;$(id).dispatchEvent(new Event('input'));});$('floatToggle').checked=$('brushToggle').checked=true;$('pauseToggle').checked=false;};
+$('save').onclick=()=>{if(!placementCount)return;setStatus('Rendering high-resolution PNG…');const factor=3,out=document.createElement('canvas');out.width=W*factor;out.height=H*factor;const o=out.getContext('2d');o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';o.fillStyle='#020204';o.fillRect(0,0,out.width,out.height);o.drawImage(artCanvas,0,0,out.width,out.height);out.toBlob(blob=>{if(!blob){setStatus('PNG export failed.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='love-letter-portrait-v3.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus(`PNG exported · ${out.width} × ${out.height} px.`);},'image/png');};
+async function startApp(){try{const health=await fetch('/health').then(r=>r.json());if(!health.ok)throw new Error('Local OpenCV service is unavailable');const response=await fetch('./assets/reference-photo.webp');const blob=await response.blob();await processBlob(blob);}catch(err){$('empty').hidden=false;$('empty').textContent='Could not start the local OpenCV engine. Please follow the setup steps in README.md.';setStatus(err.message);}}
+window.addEventListener('resize',resizeCanvas);requestAnimationFrame(draw);startApp();
+})();
+</script></body></html>
