@@ -1,208 +1,364 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070609"><title>Love Letter Portrait 3.0</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Love Letter Portrait</title>
 <style>
-:root{color-scheme:dark;--bg:#08070a;--panel:#151218;--line:#493d4a;--pink:#e9a3c9;--muted:#b9aebb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#211323 0,#100c13 48%,#08070a 100%);color:#f7f0f5;font-family:Inter,system-ui,Segoe UI,sans-serif}.shell{max-width:1420px;margin:auto;padding:22px 18px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#e9d0b1}h1{font:500 clamp(28px,4vw,46px) Georgia,serif;margin:5px 0}.sub{font-size:13px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}button,.filelabel{display:inline-flex;align-items:center;justify-content:center;border:1px solid #675064;background:linear-gradient(135deg,#2b1d2d,#18131c);color:#fff0f7;border-radius:12px;padding:11px 15px;font:600 13px system-ui;cursor:pointer}button:hover,.filelabel:hover{border-color:var(--pink)}button:disabled{opacity:.45;cursor:wait}.filelabel input{display:none}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:stretch}.frame{min-width:0;min-height:570px;border:1px solid var(--line);border-radius:20px;background:#020204;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 20px 70px #0009}.canvas-wrap{width:100%;height:min(78vh,900px);min-height:530px;display:flex;align-items:center;justify-content:center;overflow:hidden}canvas{display:block;max-width:100%;max-height:100%;touch-action:pan-y}.empty{padding:24px;text-align:center;color:#e6cadd;max-width:400px;line-height:1.6}.side{border:1px solid var(--line);border-radius:18px;background:#17121beF;padding:16px}.side h2{font:20px Georgia,serif;margin:0 0 12px}.pill{display:inline-block;border:1px solid #60475b;border-radius:99px;padding:4px 8px;font-size:10px;color:#e9c5d9;text-transform:uppercase;letter-spacing:.08em}.group{border-top:1px solid #ffffff17;padding:13px 0}.label{display:flex;justify-content:space-between;font-size:12px;color:#f2e4ee;margin-bottom:8px}.label small{color:var(--muted)}input[type=range]{width:100%;accent-color:var(--pink)}.toggle{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#eadfe9;margin:11px 0}.toggle input{accent-color:var(--pink);width:16px;height:16px}.status{font-size:11px;color:#efbed8;min-height:34px;line-height:1.45;margin-top:10px}.note{font-size:11px;color:#aa9eaa;line-height:1.55}.footer{text-align:center;color:#8e8290;font-size:11px;margin-top:16px}.progress{height:3px;background:#322735;border-radius:5px;overflow:hidden;margin-top:8px}.progress span{display:block;width:0;height:100%;background:#e9a3c9;transition:width .2s}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:2}.top{align-items:flex-start;flex-direction:column}.frame{min-height:480px}.canvas-wrap{height:68vh;min-height:450px}}@media(max-width:480px){.shell{padding:15px 10px}.frame{min-height:430px}.canvas-wrap{height:62vh;min-height:420px}.actions{width:100%}.actions>*{flex:1}}
-</style></head><body><main class="shell">
-<header class="top"><div><div class="eyebrow">A portrait written in love · Version 3.0</div><h1>Love Letter Portrait</h1><div class="sub">Every detail, written in thousands of little messages.</div></div><div class="actions"><label class="filelabel">＋ Choose another photo<input id="file" type="file" accept="image/*"></label><button id="save" disabled>Save high-res PNG</button></div></header>
-<div class="layout"><section class="frame"><div class="canvas-wrap" id="wrap"><div class="empty" id="empty"><span id="emptyMessage">Choose a photograph to create your portrait.</span><div class="progress"><span id="progress"></span></div></div><canvas id="stage" hidden></canvas></div></section>
-<aside class="side"><h2>Make it yours</h2><span class="pill">Maximum detail · Monochrome · OpenCV</span>
-<div class="group"><div class="label"><span>Typography density</span><small id="densityVal">Maximum</small></div><input id="density" type="range" min="3" max="9" value="4"></div>
-<div class="group"><div class="label"><span>Edge emphasis</span><small id="edgeVal">Strong</small></div><input id="edge" type="range" min="0" max="100" value="78"></div>
-<div class="group"><div class="label"><span>Glow</span><small id="glowVal">Subtle</small></div><input id="glow" type="range" min="0" max="70" value="12"></div>
-<div class="group"><div class="label"><span>Motion</span><small id="motionVal">Gentle</small></div><input id="motion" type="range" min="0" max="100" value="24"></div>
-<div class="group"><div class="label"><span>Cinematic zoom</span><small id="zoomVal">Slow reveal</small></div><input id="zoom" type="range" min="0" max="100" value="48"></div>\n <div class="group"><div class="label"><span>Manual zoom</span><small id="manualZoomVal">1.0×</small></div><input id="manualZoom" type="range" min="1" max="4" step="0.1" value="1"></div><p class="note">Tip: use the mouse wheel over the portrait to zoom, double-click to reset, or drag the slider.</p>
-<div class="group"><label class="toggle"><span>Continuous floating animation</span><input id="floatToggle" type="checkbox" checked></label><label class="toggle"><span>Touch / mouse detail reveal</span><input id="brushToggle" type="checkbox" checked></label><label class="toggle"><span>Pause animation</span><input id="pauseToggle" type="checkbox"></label></div>
-<div class="actions"><button id="reset">Reset</button><button id="rebuild">Rebuild</button></div><div class="status" id="status">Starting local OpenCV engine…</div><p class="note">OpenCV enhances local contrast, removes some image noise and extracts facial contours. Your photo is sent securely to this site’s server for OpenCV processing. The app does not intentionally save uploaded photos.</p><p class="note">PNG export is rendered at 3× resolution. For best results, use a sharp, well-lit, front-facing photo.</p></aside></div><div class="footer">Thousands of multilingual love phrases · OpenCV image processing</div></main>
+:root{color-scheme:dark;--black:#000;--white:#f7f4f7;--muted:#9b969d;--line:#29252b;--accent:#e6b5d0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--white);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh}
+button{font:inherit}
+.app{min-height:100vh;display:flex;flex-direction:column;background:#000}
+.header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3vw,42px);border-bottom:1px solid #171717}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:28px;height:28px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;color:#eee;font:16px Georgia,serif}
+.brand-name{font:20px Georgia,serif;letter-spacing:.01em}
+.brand-sub{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#888;margin-top:3px}
+.header-status{font-size:11px;color:#8e8990}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.workspace{position:relative;flex:1;min-height:calc(100vh - 112px);display:flex;align-items:center;justify-content:center;padding:24px}
+.stage-shell{position:relative;width:min(100%,1100px);height:min(78vh,850px);min-height:420px;border:1px solid #242124;border-radius:16px;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#stage{display:block;touch-action:none;max-width:100%;max-height:100%;cursor:grab}
+#stage.dragging{cursor:grabbing}
+.dropzone{width:min(560px,calc(100% - 36px));min-height:310px;border:1px dashed #555;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 24px;background:#050505;transition:border-color .2s,background .2s}
+.dropzone.over{border-color:#eee;background:#0b0b0b}
+.drop-icon{width:54px;height:54px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#ddd;margin-bottom:18px}
+.drop-title{font:26px Georgia,serif;margin-bottom:9px}
+.drop-copy{font-size:13px;line-height:1.6;color:#aaa;max-width:360px}
+.pick-button{margin-top:22px;border:1px solid #aaa;border-radius:999px;padding:11px 20px;background:#f4f1f4;color:#090909;font-size:13px;font-weight:650;cursor:pointer}
+.pick-button:hover{background:#fff}
+.file-input{display:none}
+.hint{font-size:11px;color:#777;margin-top:14px}
+.toolbar{position:absolute;z-index:5;top:18px;right:18px;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #333;border-radius:14px;background:rgba(8,8,8,.88);backdrop-filter:blur(12px)}
+.tool-button{height:38px;min-width:38px;padding:0 12px;border:1px solid #3b3b3b;border-radius:10px;background:#111;color:#f5f5f5;font-size:13px;cursor:pointer}
+.tool-button:hover{border-color:#aaa;background:#191919}
+.tool-button.primary{background:#f2eef2;color:#080808;border-color:#f2eef2;font-weight:650}
+.tool-button:disabled{opacity:.4;cursor:not-allowed}
+.zoom-readout{min-width:48px;text-align:center;color:#bbb;font-size:11px;font-variant-numeric:tabular-nums}
+.statusbar{min-height:40px;display:flex;align-items:center;justify-content:center;padding:8px 16px;color:#8d878f;font-size:11px;text-align:center}
+.progress{width:min(220px,70%);height:3px;background:#282428;border-radius:9px;overflow:hidden;margin-top:14px}
+.progress span{display:block;width:0;height:100%;background:#eee;transition:width .2s}
+.hidden{display:none!important}
+@media(max-width:700px){
+ .header{height:62px}.brand-name{font-size:18px}.header-status{display:none}
+ .workspace{padding:10px;min-height:calc(100vh - 100px)}
+ .stage-shell{width:100%;height:72vh;min-height:390px;border-radius:12px}
+ .dropzone{min-height:280px;padding:28px 18px}.drop-title{font-size:23px}
+ .toolbar{top:10px;right:10px;gap:5px;padding:5px}.tool-button{height:35px;min-width:35px;padding:0 9px}
+ .statusbar{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">♥</div>
+      <div><div class="brand-name">Love Letter Portrait</div><div class="brand-sub">A portrait written in love</div></div>
+    </div>
+    <div class="header-status" id="engineStatus">Connecting to portrait engine…</div>
+  </header>
+
+  <main>
+    <section class="workspace">
+      <div class="stage-shell" id="stageShell">
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon">＋</div>
+          <div class="drop-title">Turn a photo into a love letter</div>
+          <div class="drop-copy">Drop a portrait here, or choose an image from your device. Thousands of multilingual messages will form the photograph.</div>
+          <button class="pick-button" id="initialPick" type="button">Choose a photo</button>
+          <div class="hint">JPG, PNG or WebP · Up to 25 MB</div>
+          <div class="progress"><span id="progress"></span></div>
+        </div>
+
+        <canvas id="stage" class="hidden"></canvas>
+
+        <div class="toolbar hidden" id="toolbar">
+          <button class="tool-button" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zoom-readout" id="zoomReadout">100%</span>
+          <button class="tool-button" id="zoomIn" title="Zoom in" aria-label="Zoom in">＋</button>
+          <button class="tool-button" id="resetZoom" title="Fit portrait" aria-label="Fit portrait">Fit</button>
+          <button class="tool-button" id="replacePhoto" type="button">↥ Replace</button>
+          <button class="tool-button primary" id="save" disabled type="button">Save PNG</button>
+        </div>
+      </div>
+      <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*">
+    </section>
+    <div class="statusbar" id="status">Choose a photograph to begin.</div>
+  </main>
+</div>
+
 <script>
 (()=>{'use strict';
+const $=id=>document.getElementById(id);
 const WORDS=['I love you','Te amo','Je t’aime','Ti amo','Ich liebe dich','मैं तुमसे प्यार करती हूँ','আমি তোমাকে ভালোবাসি','사랑해','愛してる','Seni seviyorum','Eu te amo','Я тебя люблю','أنا أحبك','我爱你','Mahal kita','Ngiyakuthanda','Kocham cię','รักคุณ','Aishiteru','আমি তোমায় ভালোবাসি'];
-const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext('2d'),measure=document.createElement('canvas').getContext('2d'),grayCanvas=document.createElement('canvas'),edgeCanvas=document.createElement('canvas'),maskCanvas=document.createElement('canvas'),toneCanvas=document.createElement('canvas'),artCanvas=document.createElement('canvas'),gctx=grayCanvas.getContext('2d',{willReadFrequently:true}),ectx=edgeCanvas.getContext('2d',{willReadFrequently:true}),mctx=maskCanvas.getContext('2d'),tctx=toneCanvas.getContext('2d'),actx=artCanvas.getContext('2d');
-let W=0,H=0,grayPixels=null,edgePixels=null,placementCount=0,start=performance.now(),last=0,pointer={x:-9999,y:-9999,active:false},renderScale=1;
-const opts={density:4,edge:78,glow:12,motion:24,zoom:48,manualZoom:1,float:true,brush:true,paused:false};
-function setStatus(t){$('status').textContent=t;}
-async function processBlob(blob){
- if(!blob || !blob.type || !blob.type.startsWith('image/')) throw new Error('Please choose a valid image file.');
- if(blob.size > 25*1024*1024) throw new Error('Please choose an image smaller than 25 MB.');
- setStatus('OpenCV is enhancing your photo…');
- $('save').disabled=true;
- $('empty').hidden=false;
- $('emptyMessage').textContent='Processing photo with OpenCV…';
- $('progress').style.width='20%';
- const fd=new FormData();
- fd.append('image',blob,'portrait-upload');
- const res=await fetch('/api/process',{method:'POST',body:fd});
- let data;
- try { data=await res.json(); }
- catch { throw new Error(`Image service returned an invalid response (HTTP ${res.status}).`); }
- if(!res.ok) throw new Error(data.error||`Image processing failed (HTTP ${res.status}).`);
- if(!data.gray || !data.edges || !Number.isFinite(data.width) || !Number.isFinite(data.height)) {
-   throw new Error('The image service returned incomplete image data.');
- }
- $('progress').style.width='60%';
- await Promise.all([
-   loadImage(data.gray,grayCanvas,gctx),
-   loadImage(data.edges,edgeCanvas,ectx)
- ]);
- W=data.width; H=data.height;
- grayPixels=gctx.getImageData(0,0,W,H).data;
- edgePixels=ectx.getImageData(0,0,W,H).data;
- build();
- setStatus(`${data.message} ${W} × ${H} px · ${placementCount.toLocaleString()} phrases.`);
- $('save').disabled=false;
- $('progress').style.width='100%';
-}
-function loadImage(src,c,cc){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{c.width=im.naturalWidth;c.height=im.naturalHeight;cc.drawImage(im,0,0);resolve();};im.onerror=reject;im.src=src;});}
-function grayAt(x,y){const i=(y*W+x)*4;return grayPixels[i];}function edgeAt(x,y){const i=(y*W+x)*4;return edgePixels[i];}
-function build(){
- if(!W||!H||!grayPixels)return;
- // First draw the multilingual phrases into a transparent mask. Then fill each letter
- // with the matching OpenCV-processed photograph, pixel by pixel. This preserves eyes,
- // nostrils, lip contours and other detail inside every glyph instead of assigning one
- // flat brightness value to an entire phrase.
- for(const c of [maskCanvas,toneCanvas,artCanvas]){c.width=W;c.height=H;}
- mctx.clearRect(0,0,W,H);mctx.fillStyle='#fff';mctx.textBaseline='middle';mctx.shadowBlur=0;
- const baseStep=Number(opts.density),baseFont=Math.max(3.8,baseStep*1.38);let row=0,y=2,idx=0;
- while(y<H-1){
-   let x=-(row%2)*baseStep*1.6;
-   while(x<W-2){
-     const phrase=WORDS[idx++%WORDS.length],sy=Math.max(0,Math.min(H-1,Math.round(y)));
-     measure.font=`600 ${baseFont}px 'Noto Sans',Arial,sans-serif`;
-     const roughWidth=measure.measureText(phrase).width,sx=Math.max(0,Math.min(W-1,Math.round(x+roughWidth*.5)));
-     const e=edgePixels[(sy*W+sx)*4]/255;
-     // Fine lettering is reserved for contours; smoother regions use slightly larger phrases.
-     const font=Math.max(3.5,baseFont-e*1.55);
-     mctx.font=`${e>.38?'700':'600'} ${font}px 'Noto Sans',Arial,sans-serif`;
-     mctx.fillText(phrase,x,y);
-     const width=mctx.measureText(phrase).width;
-     x+=Math.max(width+.2,baseStep*2.0);
-   }
-   const midX=Math.floor(W*.5),edge=edgePixels[(Math.min(H-1,Math.round(y))*W+midX)*4]/255;
-   y+=Math.max(3.9,baseStep*1.42-edge*.65);row++;
- }
- placementCount=idx;
- const tone=tctx.createImageData(W,H),src=grayPixels,ed=opts.edge/100;
- for(let p=0;p<W*H;p++){
-   const lum=src[p*4]/255,e=(edgePixels[p*4]/255)*ed;
-   const contrast=Math.max(0,Math.min(1,(lum-.34)*1.72+.48));
-   let v=12+Math.pow(contrast,1.04)*235;
-   const boost=Math.min(.48,e*.52);v=v*(1-boost)+255*boost;v=Math.max(8,Math.min(255,v));
-   const q=p*4;tone.data[q]=tone.data[q+1]=tone.data[q+2]=v;tone.data[q+3]=255;
- }
- tctx.putImageData(tone,0,0);
- actx.clearRect(0,0,W,H);actx.drawImage(maskCanvas,0,0);actx.globalCompositeOperation='source-in';actx.drawImage(toneCanvas,0,0);actx.globalCompositeOperation='source-over';
- $('empty').hidden=true;canvas.hidden=false;resizeCanvas();start=performance.now();
- setStatus(`Portrait built · ${placementCount.toLocaleString()} adaptive phrases · pixel-level detail preserved.`);
-}
-function resizeCanvas(){if(!W||!H)return;const rect=$('wrap').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),scale=Math.min(rect.width/W,rect.height/H);renderScale=scale;const cw=Math.max(1,Math.round(W*scale*dpr)),ch=Math.max(1,Math.round(H*scale*dpr));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';canvas.dataset.dpr=dpr;}
-function draw(t){
- requestAnimationFrame(draw);
- if(!placementCount||t-last<30)return;
- last=t;
- const dpr=Number(canvas.dataset.dpr||1),scale=renderScale,cssW=W*scale,cssH=H*scale;
- ctx.setTransform(dpr,0,0,dpr,0,0);
- ctx.clearRect(0,0,cssW,cssH);
- ctx.fillStyle='#020204';ctx.fillRect(0,0,cssW,cssH);
- const elapsed=t-start,cycle=(elapsed%26000)/26000;
- const cinematic=1+opts.zoom/100*(.012+.115*(.5-.5*Math.cos(cycle*Math.PI*2)));
- const z=opts.manualZoom*cinematic;
- const drift=opts.float&&!opts.paused?Math.sin(elapsed/1700)*opts.motion/100*1.15:0;
- ctx.save();
- ctx.translate(cssW/2,cssH/2);
- ctx.scale(z,z);
- ctx.translate(-cssW/2,-cssH/2);
- ctx.translate(0,drift);
- ctx.drawImage(artCanvas,0,0,cssW,cssH);
- ctx.restore();
+const ART_SCALE=2; // Render glyphs at 2x source resolution for cleaner zoom.
+const MAX_ZOOM=2.0;
+const canvas=$('stage'),ctx=canvas.getContext('2d',{alpha:false});
+const grayCanvas=document.createElement('canvas'),edgeCanvas=document.createElement('canvas');
+const maskCanvas=document.createElement('canvas'),toneCanvas=document.createElement('canvas'),artCanvas=document.createElement('canvas');
+const gctx=grayCanvas.getContext('2d',{willReadFrequently:true});
+const ectx=edgeCanvas.getContext('2d',{willReadFrequently:true});
+const mctx=maskCanvas.getContext('2d'),tctx=toneCanvas.getContext('2d'),actx=artCanvas.getContext('2d');
+let W=0,H=0,grayPixels=null,edgePixels=null,phraseCount=0,fitScale=1,viewZoom=1,centerX=0,centerY=0,drag=null,ready=false;
+let drawFrame=0,lastDraw=0;
+const state={processing:false};
 
- // Pointer/touch magnifier: a circular 1.8× detail window follows the pointer.
- if(opts.brush&&pointer.active){
-   const px=pointer.x*scale,py=pointer.y*scale;
-   const radius=Math.max(48,Math.min(78,Math.min(cssW,cssH)*.12));
-   ctx.save();
-   ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.clip();
-   ctx.fillStyle='#020204';ctx.fillRect(px-radius,py-radius,radius*2,radius*2);
-   ctx.translate(px,py);
-   ctx.scale(1.8,1.8);
-   ctx.translate(-px,-py);
-   ctx.drawImage(artCanvas,0,0,cssW,cssH);
-   ctx.restore();
-   ctx.save();
-   ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);
-   ctx.strokeStyle='rgba(239,190,216,.95)';ctx.lineWidth=1.5;
-   ctx.shadowColor='rgba(239,163,201,.65)';ctx.shadowBlur=12;ctx.stroke();
-   ctx.restore();
- }
+function status(message){$('status').textContent=message;}
+function setProgress(v){$('progress').style.width=v+'%';}
+function showError(message){$('dropzone').classList.remove('hidden');$('toolbar').classList.add('hidden');canvas.classList.add('hidden');status(message);}
+
+async function checkEngine(){
+  try{
+    const response=await fetch('/health',{cache:'no-store'});
+    if(!response.ok)throw new Error('Server returned '+response.status);
+    const data=await response.json();
+    if(!data.ok)throw new Error('OpenCV engine did not initialize');
+    $('engineStatus').textContent='Portrait engine ready';
+    status('Ready · Choose a photograph to begin.');
+  }catch(err){
+    $('engineStatus').textContent='Portrait engine unavailable';
+    status('Could not connect to the portrait engine. Please refresh or try again later.');
+    console.error('Health check:',err);
+  }
 }
-function pointerMove(e){
- const r=canvas.getBoundingClientRect();
- pointer.x=(e.clientX-r.left)/r.width*W;
- pointer.y=(e.clientY-r.top)/r.height*H;
- pointer.active=true;
+
+function loadImage(src,target,context){
+  return new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>{target.width=image.naturalWidth;target.height=image.naturalHeight;context.clearRect(0,0,target.width,target.height);context.drawImage(image,0,0);resolve();};
+    image.onerror=()=>reject(new Error('The processed image could not be loaded.'));
+    image.src=src;
+  });
 }
-canvas.addEventListener('pointermove',pointerMove);
-canvas.addEventListener('pointerdown',pointerMove);
-canvas.addEventListener('pointerleave',()=>pointer.active=false);
-canvas.addEventListener('pointerup',()=>{if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>pointer.active=false,1000);});
+
+async function processPhoto(file){
+  if(state.processing)return;
+  if(!file||!file.type.startsWith('image/')){status('Please choose a valid image file.');return;}
+  if(file.size>25*1024*1024){status('This image is larger than 25 MB. Please choose a smaller file.');return;}
+  state.processing=true;
+  $('initialPick').disabled=true;
+  canvas.classList.add('hidden');
+  $('toolbar').classList.add('hidden');
+  $('dropzone').classList.remove('hidden');
+  $('dropzone').querySelector('.drop-title').textContent='Creating your portrait…';
+  $('dropzone').querySelector('.drop-copy').textContent='OpenCV is enhancing the photograph and arranging the messages.';
+  setProgress(12);
+  status('Uploading image securely for OpenCV processing…');
+
+  try{
+    const form=new FormData();
+    form.append('image',file,file.name||'portrait.jpg');
+    const response=await fetch('/api/process',{method:'POST',body:form});
+    let data;
+    try{data=await response.json();}catch{throw new Error('The server returned an unreadable response.');}
+    if(!response.ok)throw new Error(data.error||`Image processing failed (${response.status}).`);
+    if(!data.gray||!data.edges||!data.width||!data.height)throw new Error('The processing server returned incomplete image data.');
+    setProgress(45);
+    await Promise.all([
+      loadImage(data.gray,grayCanvas,gctx),
+      loadImage(data.edges,edgeCanvas,ectx)
+    ]);
+    W=Number(data.width);H=Number(data.height);
+    if(grayCanvas.width!==W||grayCanvas.height!==H||edgeCanvas.width!==W||edgeCanvas.height!==H)throw new Error('Processed image dimensions do not match.');
+    grayPixels=gctx.getImageData(0,0,W,H).data;
+    edgePixels=ectx.getImageData(0,0,W,H).data;
+    setProgress(68);
+    buildPortrait();
+    ready=true;
+    $('dropzone').classList.add('hidden');
+    canvas.classList.remove('hidden');
+    $('toolbar').classList.remove('hidden');
+    $('save').disabled=false;
+    fitPortrait();
+    status(`${data.message||'Portrait created.'} · ${W} × ${H} px · ${phraseCount.toLocaleString()} phrases · Scroll to zoom, drag to move.`);
+    setProgress(100);
+  }catch(err){
+    console.error('Portrait processing:',err);
+    $('dropzone').querySelector('.drop-title').textContent='We couldn’t create the portrait';
+    $('dropzone').querySelector('.drop-copy').textContent=err.message;
+    $('initialPick').disabled=false;
+    status(err.message);
+  }finally{
+    state.processing=false;
+    $('initialPick').disabled=false;
+    setTimeout(()=>setProgress(0),900);
+  }
+}
+
+function buildPortrait(){
+  const rw=W*ART_SCALE,rh=H*ART_SCALE;
+  for(const c of [maskCanvas,toneCanvas,artCanvas]){c.width=rw;c.height=rh;}
+  mctx.clearRect(0,0,rw,rh);
+  mctx.fillStyle='#fff';
+  mctx.textBaseline='middle';
+  mctx.shadowBlur=0;
+  const step=4.2*ART_SCALE;
+  const baseFont=5.7*ART_SCALE;
+  let row=0,y=2*ART_SCALE,index=0;
+  while(y<rh-1){
+    let x=-(row%2)*step*1.6;
+    while(x<rw-2){
+      const phrase=WORDS[index++%WORDS.length];
+      const sourceY=Math.max(0,Math.min(H-1,Math.round(y/ART_SCALE)));
+      const measureX=Math.max(0,Math.min(W-1,Math.round((x+baseFont*2)/ART_SCALE)));
+      const edge=edgePixels[(sourceY*W+measureX)*4]/255;
+      const font=Math.max(7.1*ART_SCALE,baseFont-edge*1.25*ART_SCALE);
+      mctx.font=`${edge>.38?'700':'600'} ${font}px Arial, sans-serif`;
+      mctx.fillText(phrase,x,y);
+      const width=mctx.measureText(phrase).width;
+      x+=Math.max(width+0.7*ART_SCALE,step*2);
+    }
+    const mid=Math.floor(W/2),sourceY=Math.min(H-1,Math.round(y/ART_SCALE));
+    const edge=edgePixels[(sourceY*W+mid)*4]/255;
+    y+=Math.max(7.5*ART_SCALE,step*1.38-edge*1.0*ART_SCALE);
+    row++;
+  }
+  phraseCount=index;
+
+  // Upscale OpenCV luminance smoothly, then fill the high-resolution text mask.
+  tctx.imageSmoothingEnabled=true;
+  tctx.imageSmoothingQuality='high';
+  tctx.drawImage(grayCanvas,0,0,rw,rh);
+  const tone=tctx.getImageData(0,0,rw,rh);
+  for(let p=0;p<rw*rh;p++){
+    const q=p*4;
+    const lum=tone.data[q]/255;
+    const contrast=Math.max(0,Math.min(1,(lum-.30)*1.78+.46));
+    const value=Math.max(5,Math.min(255,12+Math.pow(contrast,1.06)*243));
+    tone.data[q]=tone.data[q+1]=tone.data[q+2]=value;
+    tone.data[q+3]=255;
+  }
+  tctx.putImageData(tone,0,0);
+  actx.clearRect(0,0,rw,rh);
+  actx.drawImage(maskCanvas,0,0);
+  actx.globalCompositeOperation='source-in';
+  actx.drawImage(toneCanvas,0,0);
+  actx.globalCompositeOperation='source-over';
+}
+
+function fitPortrait(){
+  if(!ready)return;
+  const shell=$('stageShell').getBoundingClientRect();
+  const maxW=shell.width-36,maxH=shell.height-36;
+  fitScale=Math.min(maxW/W,maxH/H);
+  const cssW=Math.max(1,W*fitScale),cssH=Math.max(1,H*fitScale);
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(cssW*dpr);
+  canvas.height=Math.round(cssH*dpr);
+  canvas.style.width=cssW+'px';
+  canvas.style.height=cssH+'px';
+  canvas.dataset.dpr=dpr;
+  viewZoom=1;centerX=W/2;centerY=H/2;
+  updateZoomLabel();render();
+}
+
+function clampCenter(){
+  const shell=$('stageShell').getBoundingClientRect();
+  const cssW=parseFloat(canvas.style.width),cssH=parseFloat(canvas.style.height);
+  const visibleW=cssW/(fitScale*viewZoom),visibleH=cssH/(fitScale*viewZoom);
+  centerX=Math.max(visibleW/2,Math.min(W-visibleW/2,centerX));
+  centerY=Math.max(visibleH/2,Math.min(H-visibleH/2,centerY));
+}
+
+function render(){
+  if(!ready)return;
+  const dpr=Number(canvas.dataset.dpr||1);
+  const cssW=parseFloat(canvas.style.width),cssH=parseFloat(canvas.style.height);
+  const sw=Math.min(W,W/viewZoom),sh=Math.min(H,H/viewZoom);
+  let sx=centerX-sw/2,sy=centerY-sh/2;
+  sx=Math.max(0,Math.min(W-sw,sx));sy=Math.max(0,Math.min(H-sh,sy));
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(artCanvas,
+    sx*ART_SCALE,sy*ART_SCALE,sw*ART_SCALE,sh*ART_SCALE,
+    0,0,canvas.width,canvas.height
+  );
+  updateZoomLabel();
+}
+
+function updateZoomLabel(){$('zoomReadout').textContent=Math.round(viewZoom*100)+'%';}
+function zoomAt(nextZoom,clientX,clientY){
+  if(!ready)return;
+  const old=viewZoom,next=Math.max(1,Math.min(MAX_ZOOM,nextZoom));
+  if(next===old)return;
+  const rect=canvas.getBoundingClientRect();
+  const px=clientX==null?rect.width/2:clientX-rect.left;
+  const py=clientY==null?rect.height/2:clientY-rect.top;
+  const cssW=rect.width,cssH=rect.height;
+  const anchorX=centerX+(px-cssW/2)/(fitScale*old);
+  const anchorY=centerY+(py-cssH/2)/(fitScale*old);
+  viewZoom=next;
+  centerX=anchorX-(px-cssW/2)/(fitScale*next);
+  centerY=anchorY-(py-cssH/2)/(fitScale*next);
+  clampCenter();render();
+}
+
 canvas.addEventListener('wheel',e=>{
- if(!placementCount)return;
- e.preventDefault();
- opts.manualZoom=Math.max(1,Math.min(4,opts.manualZoom*(e.deltaY<0?1.12:1/1.12)));
- $('manualZoom').value=opts.manualZoom.toFixed(1);
- $('manualZoomVal').textContent=opts.manualZoom.toFixed(1)+'×';
+  if(!ready)return;
+  e.preventDefault();
+  zoomAt(viewZoom*(e.deltaY<0?1.16:1/1.16),e.clientX,e.clientY);
 },{passive:false});
-canvas.addEventListener('dblclick',()=>{
- opts.manualZoom=1;
- $('manualZoom').value='1';
- $('manualZoomVal').textContent='1.0×';
+
+canvas.addEventListener('pointerdown',e=>{
+  if(!ready||viewZoom<=1)return;
+  drag={x:e.clientX,y:e.clientY,cx:centerX,cy:centerY};
+  canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
 });
-$('file').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await processBlob(f);}catch(err){setStatus(`Could not process photo: ${err.message}`);$('empty').hidden=false;$('emptyMessage').textContent=err.message;$('save').disabled=true;}e.target.value='';});
-function range(id,key,label,fn){$(id).addEventListener('input',e=>{opts[key]=Number(e.target.value);$(label).textContent=fn(opts[key]);if((key==='density'||key==='edge')&&grayPixels)build();});}
-range('density','density','densityVal',v=>v<=4?'Maximum':v<=6?'Fine':'Open');range('edge','edge','edgeVal',v=>v<25?'Soft':v<65?'Medium':'Strong');range('glow','glow','glowVal',v=>v<8?'Off':v<35?'Subtle':'Bright');range('motion','motion','motionVal',v=>v<10?'Still':v<55?'Gentle':'Lively');range('zoom','zoom','zoomVal',v=>v<10?'Off':v<65?'Slow reveal':'Dreamlike');[['floatToggle','float'],['brushToggle','brush'],['pauseToggle','paused']].forEach(([id,key])=>$(id).addEventListener('change',e=>opts[key]=e.target.checked));$('manualZoom').addEventListener('input',e=>{opts.manualZoom=Number(e.target.value);$('manualZoomVal').textContent=opts.manualZoom.toFixed(1)+'×';});
-$('rebuild').onclick=()=>{if(grayPixels)build();};
-$('reset').onclick=()=>{
- Object.assign(opts,{density:4,edge:78,glow:12,motion:24,zoom:48,manualZoom:1,float:true,brush:true,paused:false});
- [['density',4],['edge',78],['glow',12],['motion',24],['zoom',48],['manualZoom',1]].forEach(([id,v])=>{
-   $(id).value=v;
-   $(id).dispatchEvent(new Event('input'));
- });
- $('floatToggle').checked=$('brushToggle').checked=true;
- $('pauseToggle').checked=false;
-};
-$('save').onclick=()=>{
- if(!placementCount)return;
- setStatus('Rendering high-resolution PNG…');
- const factor=3,out=document.createElement('canvas');
- out.width=W*factor;out.height=H*factor;
- const o=out.getContext('2d');
- o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';
- o.fillStyle='#020204';o.fillRect(0,0,out.width,out.height);
- o.drawImage(artCanvas,0,0,out.width,out.height);
- out.toBlob(blob=>{
-   if(!blob){setStatus('PNG export failed.');return;}
-   const url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='love-letter-portrait-v3.png';a.click();
-   setTimeout(()=>URL.revokeObjectURL(url),3000);
-   setStatus(`PNG exported · ${out.width} × ${out.height} px.`);
- },'image/png');
-};
-async function startApp(){
- try{
-   setStatus('Connecting to OpenCV engine…');
-   const response=await fetch('/health',{cache:'no-store'});
-   if(!response.ok)throw new Error(`OpenCV server returned HTTP ${response.status}.`);
-   const health=await response.json();
-   if(!health.ok)throw new Error('OpenCV engine failed to initialize.');
-   $('empty').hidden=false;
-   $('emptyMessage').textContent='Choose a photograph to create your love letter portrait.';
-   $('save').disabled=true;
-   setStatus(`OpenCV ready · ${health.opencv||'image processor'} · Choose a photo to begin.`);
- }catch(err){
-   $('empty').hidden=false;
-   $('emptyMessage').textContent='Could not connect to the OpenCV image processor.';
-   setStatus(err.message);
-   console.error('Startup error:',err);
- }
-}
-window.addEventListener('resize',resizeCanvas);requestAnimationFrame(draw);startApp();
+canvas.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  centerX=drag.cx-(e.clientX-drag.x)/(fitScale*viewZoom);
+  centerY=drag.cy-(e.clientY-drag.y)/(fitScale*viewZoom);
+  clampCenter();render();
+});
+function endDrag(){drag=null;canvas.classList.remove('dragging');}
+canvas.addEventListener('pointerup',endDrag);
+canvas.addEventListener('pointercancel',endDrag);
+canvas.addEventListener('dblclick',fitPortrait);
+
+$('zoomIn').addEventListener('click',()=>zoomAt(viewZoom*1.25));
+$('zoomOut').addEventListener('click',()=>zoomAt(viewZoom/1.25));
+$('resetZoom').addEventListener('click',fitPortrait);
+$('initialPick').addEventListener('click',()=>$('file').click());
+$('replacePhoto').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(file)processPhoto(file);
+  e.target.value='';
+});
+
+const drop=$('dropzone'),shell=$('stageShell');
+['dragenter','dragover'].forEach(type=>shell.addEventListener(type,e=>{
+  e.preventDefault();drop.classList.add('over');
+}));
+['dragleave','drop'].forEach(type=>shell.addEventListener(type,e=>{
+  e.preventDefault();drop.classList.remove('over');
+}));
+shell.addEventListener('drop',e=>{
+  const file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(file)processPhoto(file);
+});
+
+$('save').addEventListener('click',()=>{
+  if(!ready)return;
+  status('Preparing high-resolution PNG…');
+  artCanvas.toBlob(blob=>{
+    if(!blob){status('PNG export failed.');return;}
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='love-letter-portrait.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2500);
+    status(`PNG saved · ${artCanvas.width} × ${artCanvas.height} px.`);
+  },'image/png');
+});
+
+window.addEventListener('resize',()=>{if(ready)fitPortrait();});
+checkEngine();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
